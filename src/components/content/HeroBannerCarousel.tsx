@@ -103,7 +103,7 @@ const HeroBannerCarousel = () => {
                             <div className="flex-1 flex flex-col items-start justify-center pr-10 gap-2">
                                 <h2
                                     className="text-4xl md:text-5xl font-light tracking-widest text-white"
-                                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                                    
                                 >
                                     {slide.headline}
                                 </h2>

@@ -91,7 +91,7 @@ const ProductCard = ({
 
       {/* Info */}
       <div className="space-y-1 mt-4 px-0.5 text-center">
-        <h3 className="text-[13px] font-normal text-foreground leading-snug tracking-wider hover:underline transition-all duration-300 font-cinzel uppercase">
+        <h3 className="text-[13px] font-normal text-foreground leading-snug tracking-wider hover:underline transition-all duration-300 uppercase">
           {name}
         </h3>
         <div className="flex flex-col items-center">

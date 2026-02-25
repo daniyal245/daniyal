@@ -36,6 +36,21 @@ const PaymentSuccess = () => {
         if (data.success) {
           setOrderNumber(data.orderNumber);
           setStatus("success");
+
+          // Add Meta Pixel Purchase tracking
+          if (typeof window !== 'undefined' && (window as any).fbq) {
+            // Check to avoid duplicate tracking on page reloads
+            const trackedOrders = JSON.parse(localStorage.getItem('pixel_tracked_orders') || '[]');
+            if (!trackedOrders.includes(data.orderNumber)) {
+              (window as any).fbq('track', 'Purchase', {
+                value: data.totalAmount || 0,
+                currency: 'AED',
+              });
+              trackedOrders.push(data.orderNumber);
+              localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+            }
+          }
+
           // Refresh cart to show empty
           await refetch();
         } else {

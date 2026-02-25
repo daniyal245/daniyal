@@ -27,11 +27,12 @@ serve(async (req) => {
     const stripe = new Stripe(stripeKey, { apiVersion: '2023-10-16' })
 
     const body = await req.json()
-    const { cartItems, shippingCost, customerDetails } = body
+    const { cartItems, shippingCost, customerDetails, couponCode } = body
 
-    // Check if it's the customer's first purchase
+    // Only apply backend first-order discount if NO coupon was already applied on the frontend.
+    // If frontend already discounted the price (couponCode present), trust those prices as-is.
     let discountPercent = 0
-    if (customerDetails?.email) {
+    if (!couponCode && customerDetails?.email) {
       const { data: existingOrders, error: orderError } = await supabase
         .from('orders')
         .select('id')
@@ -40,16 +41,18 @@ serve(async (req) => {
         .limit(1)
 
       if (!orderError && (!existingOrders || existingOrders.length === 0)) {
-        // First purchase detected!
+        // First purchase with no coupon — apply 10% first-order discount
         discountPercent = 10
       }
     }
 
     const line_items = cartItems.map((item: any) => {
-      const basePrice = item.product.sale_price || item.product.price
+      // Frontend already discounts price when a coupon is applied.
+      // sale_price is set to the discounted value; fall back to price if not set.
+      const basePrice = item.product.sale_price ?? item.product.price
       let unit_amount = Math.round(basePrice * 100)
 
-      // If apply first purchase discount
+      // Apply backend first-order discount (only runs when no frontend coupon)
       if (discountPercent > 0) {
         unit_amount = Math.round(unit_amount * (1 - discountPercent / 100))
       }
@@ -66,6 +69,7 @@ serve(async (req) => {
         quantity: item.quantity,
       }
     })
+
 
     if (shippingCost > 0) {
       line_items.push({

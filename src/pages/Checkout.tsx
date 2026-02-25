@@ -152,19 +152,35 @@ const Checkout = () => {
           'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
         },
         body: JSON.stringify({
-          cartItems: cartItems.map(item => ({
-            product_id: item.product_id,
-            quantity: item.quantity,
-            product: {
-              name: item.product.name,
-              price: item.product.price,
-              image_url: item.product.image_url || item.product.images?.[0] || null,
-            },
-          })),
+          cartItems: cartItems.map(item => {
+            // IMPORTANT: Use sale_price if available — this is the actual selling price
+            // (matches exactly how getCartTotal works in useCart)
+            const basePrice = item.product.sale_price || item.product.price;
+
+            // Then apply any coupon discount on top of the base price
+            const finalPrice = appliedCoupon
+              ? parseFloat((basePrice * (1 - appliedCoupon.discount / 100)).toFixed(2))
+              : basePrice;
+
+            return {
+              product_id: item.product_id,
+              quantity: item.quantity,
+              product: {
+                name: appliedCoupon
+                  ? `${item.product.name} (${appliedCoupon.code} – ${appliedCoupon.discount}% Off)`
+                  : item.product.name,
+                price: finalPrice,       // already accounts for sale_price + coupon
+                sale_price: finalPrice,  // belt-and-suspenders for backend
+                image_url: item.product.image_url || item.product.images?.[0] || null,
+              },
+            };
+          }),
           shippingCost: shipping,
           customerDetails,
-          couponCode: discountCode,
+          couponCode: appliedCoupon?.code || discountCode,
         }),
+
+
       });
 
       const data = await response.json();

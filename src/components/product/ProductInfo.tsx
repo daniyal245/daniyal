@@ -57,6 +57,18 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
     }
 
     await addToCart(product.id, quantity, selectedSize || undefined, selectedColor || undefined);
+
+    // Add Meta Pixel AddToCart tracking
+    if (typeof window !== 'undefined' && (window as any).fbq) {
+      (window as any).fbq('track', 'AddToCart', {
+        content_ids: [product.id],
+        content_name: product.name,
+        content_category: product.categories?.name || '',
+        value: product.sale_price || product.price,
+        currency: 'AED',
+      });
+    }
+
     // Reset quantity after adding
     setQuantity(1);
   };

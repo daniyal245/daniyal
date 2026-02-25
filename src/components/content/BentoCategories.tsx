@@ -56,7 +56,7 @@ const BentoCategories = () => {
                     </p>
                     <h2
                         className="text-2xl md:text-3xl font-light text-foreground"
-                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                        
                     >
                         Shop by Category
                     </h2>
@@ -121,7 +121,7 @@ const BentoCategories = () => {
                         </p>
                         <h3
                             className="text-2xl font-light text-white"
-                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                            
                         >
                             {categories[0].name}
                         </h3>
@@ -147,7 +147,7 @@ const BentoCategories = () => {
                         <div className="absolute bottom-0 left-0 p-4">
                             <h3
                                 className="text-lg font-light text-white"
-                                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                                
                             >
                                 {cat.name}
                             </h3>
@@ -176,7 +176,7 @@ const BentoCategories = () => {
                         </p>
                         <h3
                             className="text-2xl font-light text-white"
-                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                            
                         >
                             {categories[5].name}
                         </h3>
@@ -212,7 +212,7 @@ const CategoryCard = ({
         <div className="absolute bottom-0 left-0 p-4">
             <h3
                 className="text-lg font-light text-white"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                
             >
                 {cat.name}
             </h3>

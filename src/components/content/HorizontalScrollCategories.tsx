@@ -131,7 +131,7 @@ const HorizontalScrollCategories = () => {
                         </p>
                         <h2
                             className="text-2xl md:text-3xl font-light text-foreground"
-                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                            
                         >
                             Shop by Category
                         </h2>
@@ -201,7 +201,7 @@ const HorizontalScrollCategories = () => {
                                     <div className="flex items-end justify-between">
                                         <h3
                                             className="text-3xl md:text-4xl font-light text-white leading-tight"
-                                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                                            
                                         >
                                             {cat.name}
                                         </h3>

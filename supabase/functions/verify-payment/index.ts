@@ -77,7 +77,7 @@ serve(async (req) => {
     // Check if order already exists for this session
     const { data: existingOrder } = await supabaseAdmin
       .from('orders')
-      .select('id, order_number')
+      .select('id, order_number, total_amount')
       .eq('notes', `stripe_session:${sessionId}`)
       .single();
 
@@ -86,7 +86,8 @@ serve(async (req) => {
       return new Response(JSON.stringify({
         success: true,
         orderNumber: existingOrder.order_number,
-        alreadyProcessed: true
+        alreadyProcessed: true,
+        totalAmount: existingOrder.total_amount
       }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 200,
@@ -184,7 +185,8 @@ serve(async (req) => {
     return new Response(JSON.stringify({
       success: true,
       orderNumber: order.order_number,
-      orderId: order.id
+      orderId: order.id,
+      totalAmount: totalAmount
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
