@@ -8,6 +8,7 @@ import CategoriesManager from '@/components/admin/CategoriesManager';
 import Analytics from '@/components/admin/Analytics';
 import OrdersManager from '@/components/admin/OrdersManager';
 import UsersManager from '@/components/admin/UsersManager';
+import CouponsManager from '@/components/admin/CouponsManager';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -50,7 +51,7 @@ const Admin = () => {
             </Link>
             <h1 className="text-xl font-light text-foreground">Admin Dashboard</h1>
           </div>
-          <span className="text-sm text-muted-foreground">LavenderLily</span>
+          <span className="text-sm text-muted-foreground">Lavender Lily</span>
         </div>
       </div>
 
@@ -62,26 +63,31 @@ const Admin = () => {
             <TabsTrigger value="users" className="rounded-none">Users</TabsTrigger>
             <TabsTrigger value="products" className="rounded-none">Products</TabsTrigger>
             <TabsTrigger value="categories" className="rounded-none">Categories</TabsTrigger>
+            <TabsTrigger value="coupons" className="rounded-none">Coupons</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="analytics">
             <Analytics />
           </TabsContent>
-          
+
           <TabsContent value="orders">
             <OrdersManager />
           </TabsContent>
-          
+
           <TabsContent value="users">
             <UsersManager />
           </TabsContent>
-          
+
           <TabsContent value="products">
             <ProductsManager />
           </TabsContent>
-          
+
           <TabsContent value="categories">
             <CategoriesManager />
+          </TabsContent>
+
+          <TabsContent value="coupons">
+            <CouponsManager />
           </TabsContent>
         </Tabs>
       </div>

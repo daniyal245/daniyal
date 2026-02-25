@@ -22,23 +22,23 @@ const FiftyFiftySection = () => {
                 className="w-full h-full object-cover transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Dresses
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Elegant dresses for every occasion
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Dresses
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Elegant dresses for every occasion
-              </p>
-            </AnimatedText>
-          </div>
         </div>
 
         <div>
-          <Link to="/category/tops-shirts" className="block group">
+          <Link to="/category/tops" className="block group">
             <div className="w-full aspect-square mb-3 overflow-hidden relative">
               {/* Primary image */}
               <img
@@ -53,19 +53,19 @@ const FiftyFiftySection = () => {
                 className="w-full h-full object-cover transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Tops & Shirts
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Stylish tops and shirts for everyday elegance
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Tops & Shirts
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Stylish tops and shirts for everyday elegance
-              </p>
-            </AnimatedText>
-          </div>
         </div>
       </AnimatedSection>
     </section>

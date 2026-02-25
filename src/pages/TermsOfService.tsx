@@ -76,15 +76,16 @@ const TermsOfService = () => {
             </section>
 
             <section>
-              <h2 className="text-2xl font-light text-foreground mb-4">Returns and Exchanges</h2>
+              <h2 className="text-2xl font-light text-foreground mb-4">Exchanges Only</h2>
               <p className="text-muted-foreground leading-relaxed mb-4">
-                We want you to be completely satisfied with your purchase. Returns and exchanges are accepted within 30 days of delivery, subject to the following conditions:
+                We take pride in our craftsmanship and want you to be happy with your selection. Please note that we operate an **exchange-only** policy. We do not offer cash refunds.
               </p>
               <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                <li>Items must be in original condition and packaging</li>
-                <li>Custom or personalized items are final sale</li>
-                <li>Return shipping costs are the responsibility of the customer</li>
-                <li>Refunds will be processed to the original payment method</li>
+                <li>Exchanges are accepted within 7 days of purchase</li>
+                <li>Items must be in original condition, unworn, and with all tags attached</li>
+                <li>Custom or personalized items are final sale and cannot be exchanged</li>
+                <li>Exchange shipping costs are the responsibility of the customer</li>
+                <li>If a suitable replacement is not available, we will issue a store credit</li>
               </ul>
             </section>
 

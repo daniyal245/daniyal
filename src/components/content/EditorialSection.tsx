@@ -14,9 +14,9 @@ const EditorialSection = () => {
             A Story of Grace and Elegance
           </h2>
           <p className="text-sm font-light text-foreground/70 leading-relaxed mb-8">
-            Founded with a passion for timeless style, Lavender Lily brings together modern design and classic elegance. Every piece in our collection is carefully curated to offer the perfect blend of comfort and sophistication for the modern girl.
+            Founded with a passion for timeless style, Lavender Lily brings together modern design and classic elegance. Every piece in our collection is carefully curated to offer the perfect blend of comfort and sophistication for the modern woman.
           </p>
-          <p className="text-sm font-light text-foreground leading-relaxed">We believe that every girl deserves to feel confident and beautiful in clothes that are both timeless and contemporary.</p>
+          <p className="text-sm font-light text-foreground leading-relaxed">We believe that every woman deserves to feel confident and beautiful in clothes that are both timeless and contemporary.</p>
         </AnimatedText>
         <AnimatedText animation="fadeUp" delay={0}>
           <Link to="/about/our-story" className="inline-flex items-center gap-1 text-sm font-light text-foreground hover:text-foreground/80 transition-colors duration-200">
@@ -30,7 +30,7 @@ const EditorialSection = () => {
         <div className="w-full aspect-square overflow-hidden">
           <AnimatedImage
             src={founders}
-            alt="Nida Chaudhary - Founder of LavenderLily"
+            alt="Nida Chaudhary - Founder of Lavender Lily"
             className="w-full h-full object-cover"
             animation="fadeIn"
             delay={0}

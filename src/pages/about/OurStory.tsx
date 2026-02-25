@@ -27,33 +27,28 @@ const OurStory = () => {
               image="/founders.png"
               imageAlt="Nida Chaudhary- Founder of Lavender Lily"
               title="Founded on Passion"
-              content="Lavender Lily was born from the vision of our founder, Nida Chaudhary, who believed in creating beautiful, elegant clothing for girls that celebrates femininity and style. With a passion for timeless design and contemporary fashion, Nida established Lavender Lily with a commitment to creating clothing that makes every girl feel confident and beautiful. Every piece tells a story - your story."
+              content="Lavender Lily was born from a love for fashion and a desire to create pieces that make every woman feel confident, elegant, and effortlessly chic. Every design reflects our dedication to quality, comfort, and timeless style."
               imagePosition="left"
             />
           </ContentSection>
 
-          <ContentSection title="Our Heritage">
-            <div className="grid md:grid-cols-2 gap-12">
-              <div className="space-y-6">
-                <AnimatedText animation="fadeUp" delay={0}>
-                  <h3 className="text-xl font-light text-foreground">Quality Craftsmanship</h3>
-                </AnimatedText>
-                <AnimatedText animation="fadeUp" delay={0}>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Every piece in our collection is carefully selected and designed with attention to detail. We work with skilled manufacturers who share our commitment to quality, ensuring each garment meets our exacting standards for fit, fabric, and finish. From elegant dresses to comfortable everyday wear, every item reflects our dedication to excellence.
-                  </p>
-                </AnimatedText>
-              </div>
-              <div className="space-y-6">
-                <AnimatedText animation="fadeUp" delay={0}>
-                  <h3 className="text-xl font-light text-foreground">Our Mission</h3>
-                </AnimatedText>
-                <AnimatedText animation="fadeUp" delay={0}>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Founded by Nida Chaudhary, Lavender Lily is dedicated to providing beautiful, stylish clothing that empowers girls to express their unique personalities. We believe that fashion should be accessible, comfortable, and make every girl feel confident and beautiful, whether she's dressing for a special occasion or everyday life.
-                  </p>
-                </AnimatedText>
-              </div>
+          <ContentSection title="Introduction">
+            <div className="space-y-6">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-muted-foreground leading-relaxed text-lg font-light italic border-l-4 border-primary/20 pl-6 py-2">
+                  "At Lavender Lily, we believe fashion should make you feel confident, comfortable, and effortlessly beautiful. Our collections are thoughtfully curated for women who love trendy, Pinterest-inspired styles without compromising on comfort or affordability."
+                </p>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0.1}>
+                <p className="text-muted-foreground leading-relaxed">
+                  From elegant embroidered pieces to everyday printed cord sets and statement outfits, each design reflects a perfect balance of sophistication and ease. We focus on premium-quality fabrics, flattering silhouettes, and timeless designs that suit every occasion — whether it’s festive gatherings, casual outings, or special celebrations.
+                </p>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0.2}>
+                <p className="text-muted-foreground leading-relaxed">
+                  Our mission is to bring you fashion that feels as good as it looks, with attention to detail and styles that stay ahead of trends. Lavender Lily is more than just clothing — it’s a community for women who embrace their individuality, express their style, and celebrate every moment with confidence.
+                </p>
+              </AnimatedText>
             </div>
           </ContentSection>
 

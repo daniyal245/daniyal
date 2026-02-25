@@ -7,7 +7,7 @@ const OneThirdTwoThirdsSection = () => {
     <section className="w-full mb-16 px-6">
       <AnimatedSection animation="fadeUp" stagger={0.05} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
-          <Link to="/category/party-collection" className="block group">
+          <Link to="/category/party-dress" className="block group">
             <div className="w-full h-[500px] lg:h-[800px] mb-3 overflow-hidden relative bg-muted/10">
               {/* Primary image */}
               <img
@@ -22,19 +22,19 @@ const OneThirdTwoThirdsSection = () => {
                 className="w-full h-full object-contain transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Party Collection
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Glamorous styles for every celebration
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Party Collection
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Glamorous styles for every celebration
-              </p>
-            </AnimatedText>
-          </div>
         </div>
 
         <div className="lg:col-span-2">
@@ -53,19 +53,19 @@ const OneThirdTwoThirdsSection = () => {
                 className="w-full h-full object-cover object-top transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Co-ord Sets
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Perfectly matched sets for effortless style
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Co-ord Sets
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Perfectly matched sets for effortless style
-              </p>
-            </AnimatedText>
-          </div>
         </div>
       </AnimatedSection>
     </section>

@@ -95,10 +95,17 @@ serve(async (req) => {
 
     // Parse metadata
     const metadata = session.metadata || {};
-    const shippingAddress = metadata.shipping_address ? JSON.parse(metadata.shipping_address) : {};
-    const billingAddress = metadata.billing_address ? JSON.parse(metadata.billing_address) : {};
-    const customerDetails = metadata.customer_details ? JSON.parse(metadata.customer_details) : {};
+    const customerDetails = metadata.customer_details ? JSON.parse(metadata.customer_details) : (session.customer_details || {});
     const shippingCost = parseFloat(metadata.shipping_cost || "0");
+
+    // Get addresses from session if not in metadata
+    const shippingAddress = metadata.shipping_address
+      ? JSON.parse(metadata.shipping_address)
+      : (session.shipping_details?.address || {});
+
+    const billingAddress = metadata.billing_address
+      ? JSON.parse(metadata.billing_address)
+      : (session.customer_details?.address || {});
 
     // Calculate totals from line items
     const lineItems = session.line_items?.data || [];

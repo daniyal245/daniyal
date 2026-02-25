@@ -22,23 +22,23 @@ const ThreeColumnSection = () => {
                 className="w-full h-full object-cover transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Skirts
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Feminine and versatile pieces
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Skirts
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Feminine and versatile pieces
-              </p>
-            </AnimatedText>
-          </div>
         </div>
 
         <div>
-          <Link to="/category/ethnic" className="block group">
+          <Link to="/category/ethnic-wear" className="block group">
             <div className="w-full aspect-[3/4] mb-3 overflow-hidden relative">
               {/* Primary image */}
               <img
@@ -53,19 +53,19 @@ const ThreeColumnSection = () => {
                 className="w-full h-full object-cover transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Ethnic
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Traditional elegance reimagined
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Ethnic
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Traditional elegance reimagined
-              </p>
-            </AnimatedText>
-          </div>
         </div>
 
         <div>
@@ -84,19 +84,19 @@ const ThreeColumnSection = () => {
                 className="w-full h-full object-cover transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0"
               />
             </div>
+            <div className="">
+              <AnimatedText animation="fadeUp" delay={0}>
+                <h3 className="text-sm font-normal text-foreground mb-1 group-hover:underline">
+                  Shop All
+                </h3>
+              </AnimatedText>
+              <AnimatedText animation="fadeUp" delay={0}>
+                <p className="text-sm font-light text-foreground">
+                  Explore our complete collection
+                </p>
+              </AnimatedText>
+            </div>
           </Link>
-          <div className="">
-            <AnimatedText animation="fadeUp" delay={0}>
-              <h3 className="text-sm font-normal text-foreground mb-1">
-                Shop All
-              </h3>
-            </AnimatedText>
-            <AnimatedText animation="fadeUp" delay={0}>
-              <p className="text-sm font-light text-foreground">
-                Explore our complete collection
-              </p>
-            </AnimatedText>
-          </div>
         </div>
       </AnimatedSection>
     </section>

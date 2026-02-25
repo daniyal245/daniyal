@@ -47,7 +47,7 @@ img {
   transform: translateZ(0);
 }
 
-/* LavenderLily E-commerce Design System - Soft Feminine Aesthetic */
+/* Lavender Lily E-commerce Design System - Soft Feminine Aesthetic */
 
 @layer base {
   :root {
@@ -107,6 +107,8 @@ img {
     --sidebar-border: 262 30% 94%;
     --sidebar-ring: 262 60% 82%;
 
+    --status-bar: 262 60% 82%;
+    --status-bar-foreground: 262 40% 30%;
   }
 
 

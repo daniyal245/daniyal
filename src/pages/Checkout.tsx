@@ -45,21 +45,28 @@ const Checkout = () => {
     country: ""
   });
   const [shippingOption, setShippingOption] = useState("standard");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, discount: number } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentComplete, setPaymentComplete] = useState(false);
 
   const subtotal = getCartTotal();
 
   const getShippingCost = () => {
+    if (subtotal >= 250 && shippingOption === "standard") return 0;
     switch (shippingOption) {
-      case "express": return 15;
+      case "standard": return 15;
+      case "express": return 20;
       case "overnight": return 35;
-      default: return 0;
+      default: return 15;
     }
   };
 
   const shipping = getShippingCost();
-  const total = subtotal + shipping;
+  const subtotalAfterCoupon = appliedCoupon
+    ? subtotal * (1 - appliedCoupon.discount / 100)
+    : subtotal;
+  const total = subtotalAfterCoupon + shipping;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-AE', {
@@ -78,6 +85,43 @@ const Checkout = () => {
 
   const handleBillingDetailsChange = (field: string, value: string) => {
     setBillingDetails(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!discountCode) return;
+    setCouponLoading(true);
+    try {
+      const { data, error } = await (supabase
+        .from('coupons' as any)
+        .select('*')
+        .eq('code', discountCode.toUpperCase())
+        .eq('is_active', true)
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+        .single() as any);
+
+      if (error || !data) {
+        toast({
+          title: 'Invalid Coupon',
+          description: 'This code is invalid or has expired.',
+          variant: 'destructive'
+        });
+        setAppliedCoupon(null);
+      } else {
+        setAppliedCoupon({
+          code: data.code,
+          discount: Number(data.discount_percentage)
+        });
+        toast({
+          title: 'Coupon Applied',
+          description: `${data.discount_percentage}% discount has been applied to your order.`
+        });
+        setShowDiscountInput(false);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCouponLoading(false);
+    }
   };
 
   const handleCompleteOrder = async () => {
@@ -119,6 +163,7 @@ const Checkout = () => {
           })),
           shippingCost: shipping,
           customerDetails,
+          couponCode: discountCode,
         }),
       });
 
@@ -269,8 +314,13 @@ const Checkout = () => {
               </div>
               <RadioGroup value={shippingOption} onValueChange={setShippingOption} className="space-y-3">
                 {[
-                  { id: "standard", label: "Standard Shipping", time: "5-7 business days", price: "Free" },
-                  { id: "express", label: "Express Shipping", time: "2-3 business days", price: "AED 15.00" },
+                  {
+                    id: "standard",
+                    label: "Standard Shipping",
+                    time: "5-7 business days",
+                    price: subtotal >= 250 ? "Free" : "AED 15.00"
+                  },
+                  { id: "express", label: "Express Shipping", time: "2-3 business days", price: "AED 20.00" },
                   { id: "overnight", label: "Overnight Shipping", time: "Next business day", price: "AED 35.00" }
                 ].map((option) => (
                   <div key={option.id} className={`flex items-center justify-between p-5 border transition-all cursor-pointer ${shippingOption === option.id ? 'border-foreground bg-secondary/50' : 'border-border hover:border-muted-foreground'}`}>
@@ -334,20 +384,58 @@ const Checkout = () => {
                 </div>
 
                 <div className="pt-2">
-                  {!showDiscountInput ? (
+                  {appliedCoupon ? (
+                    <div className="flex justify-between items-center bg-primary/5 p-3 border border-primary/20">
+                      <div className="flex flex-col">
+                        <span className="text-[10px] uppercase tracking-widest text-primary font-medium">Coupon Applied</span>
+                        <span className="text-xs font-medium uppercase tracking-tighter">{appliedCoupon.code} ({appliedCoupon.discount}% Off)</span>
+                      </div>
+                      <button
+                        onClick={() => setAppliedCoupon(null)}
+                        className="text-[10px] uppercase tracking-widest underline underline-offset-4 text-muted-foreground hover:text-foreground"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : !showDiscountInput ? (
                     <button onClick={() => setShowDiscountInput(true)} className="text-[10px] uppercase tracking-widest underline underline-offset-4 decoration-border hover:decoration-foreground transition-all">Add discount code</button>
                   ) : (
                     <div className="flex gap-2">
                       <Input
                         value={discountCode}
                         onChange={(e) => setDiscountCode(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
                         className="rounded-none border-border h-8 text-[10px] uppercase tracking-widest"
                         placeholder="Code"
+                        disabled={couponLoading}
                       />
-                      <Button variant="outline" size="sm" className="rounded-none border-foreground h-8 px-4 text-[10px] uppercase tracking-widest" onClick={() => setShowDiscountInput(false)}>Apply</Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-none border-foreground h-8 px-4 text-[10px] uppercase tracking-widest"
+                        onClick={handleApplyCoupon}
+                        disabled={couponLoading}
+                      >
+                        {couponLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Apply'}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2 text-[10px]"
+                        onClick={() => setShowDiscountInput(false)}
+                      >
+                        ✕
+                      </Button>
                     </div>
                   )}
                 </div>
+
+                {appliedCoupon && (
+                  <div className="flex justify-between text-xs uppercase tracking-[0.2em] text-primary">
+                    <span>Discount</span>
+                    <span>-{formatCurrency(subtotal - subtotalAfterCoupon)}</span>
+                  </div>
+                )}
 
                 <Separator className="bg-border my-6" />
 

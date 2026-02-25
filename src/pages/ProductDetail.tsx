@@ -31,6 +31,7 @@ interface Product {
   is_active: boolean;
   stock_quantity: number;
   material: string | null;
+  sale_price?: number | null;
   categories?: {
     id: string;
     name: string;

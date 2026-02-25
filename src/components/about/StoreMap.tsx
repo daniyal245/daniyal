@@ -13,15 +13,15 @@ const StoreMap = () => {
   // Stores should be fetched from Supabase or CMS
   const [stores] = useState<Store[]>([
     {
-      name: "LavenderLily Dubai",
+      name: "Lavender Lily Dubai",
       address: "Al Nasr Square, Block B, Shop No 11, Oud Maitha, Dubai",
       phone: "+971 58 836 6059",
-      hours: "Mon-Sat: 10:00 AM - 9:00 PM",
+      hours: "Mon-Sun: 11:00 AM - 10:00 PM",
       lat: 25.2048,
       lng: 55.2708
     }
   ]);
-  
+
   return (
     <div className="w-full h-96 rounded-lg overflow-hidden border border-border bg-muted/10 relative">
       {/* Google Maps Embed */}
@@ -35,7 +35,7 @@ const StoreMap = () => {
         referrerPolicy="no-referrer-when-downgrade"
         className="w-full h-full"
       />
-      
+
       {/* Overlay with store markers */}
       <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-sm rounded-lg p-4 max-w-xs">
         <h4 className="text-sm font-medium text-foreground mb-3">Our Locations</h4>
@@ -51,9 +51,9 @@ const StoreMap = () => {
             </div>
           ))}
         </div>
-        <a 
-          href="https://share.google/P63kc5rS6Cc7HtroZ" 
-          target="_blank" 
+        <a
+          href="https://share.google/P63kc5rS6Cc7HtroZ"
+          target="_blank"
           rel="noopener noreferrer"
           className="mt-3 inline-block text-xs text-primary hover:text-primary-hover transition-colors"
         >

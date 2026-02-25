@@ -29,6 +29,7 @@ interface Product {
   is_active: boolean;
   stock_quantity: number;
   material: string | null;
+  sale_price?: number | null;
   categories?: {
     id: string;
     name: string;
@@ -120,7 +121,16 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             )}
           </div>
           <div className="text-right">
-            <p className="text-xl font-light text-foreground">{formatCurrency(product.price)}</p>
+            {product.sale_price ? (
+              <div className="flex flex-col items-end">
+                <p className="text-2xl md:text-3xl font-light text-primary">{formatCurrency(product.sale_price)}</p>
+                <p className="text-sm font-light text-muted-foreground line-through decoration-destructive/50 opacity-70">
+                  {formatCurrency(product.price)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-xl md:text-2xl font-light text-foreground">{formatCurrency(product.price)}</p>
+            )}
             {product.stock_quantity <= 5 && product.stock_quantity > 0 && (
               <p className="text-sm text-muted-foreground mt-1">
                 Only {product.stock_quantity} left

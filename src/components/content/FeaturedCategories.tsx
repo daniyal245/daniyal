@@ -12,21 +12,21 @@ const featuredCategories = [
   },
   {
     name: "Best Sellers",
-    slug: "shop",
+    slug: "party-dress",
     image: "/images/categories/party-wear/1.png",
     hoverImage: "/images/categories/party-wear/2.png",
     description: "Shop our most loved pieces"
   },
   {
     name: "Ethnic Collection",
-    slug: "ethnic",
+    slug: "ethnic-wear",
     image: "/images/categories/ethnic-wear/1.png",
     hoverImage: "/images/categories/ethnic-wear/2.png",
     description: "Traditional elegance reimagined"
   },
   {
     name: "Casual Wear",
-    slug: "shop",
+    slug: "co-ord-set",
     image: "/images/categories/co-ords/1.png",
     hoverImage: "/images/categories/co-ords/2.png",
     description: "Comfort meets style"

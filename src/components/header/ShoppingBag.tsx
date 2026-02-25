@@ -12,11 +12,12 @@ interface ShoppingBagProps {
 
 const ShoppingBag = ({ isOpen, onClose, onViewFavorites }: ShoppingBagProps) => {
   const { user } = useAuth();
-  const { cartItems, updateQuantity, removeFromCart, getCartTotal, loading } = useCart();
+  const { cartItems, updateQuantity, removeFromCart, getCartTotal, getCartCount, loading } = useCart();
 
   if (!isOpen) return null;
 
   const subtotal = getCartTotal();
+  const cartCount = getCartCount();
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-AE', {
@@ -37,7 +38,7 @@ const ShoppingBag = ({ isOpen, onClose, onViewFavorites }: ShoppingBagProps) => 
       <div className="absolute right-0 top-0 h-screen w-96 bg-background border-l border-border animate-slide-in-right flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
-          <h2 className="text-lg font-light text-foreground">Shopping Bag</h2>
+          <h2 className="text-lg font-light text-foreground uppercase tracking-widest">Shopping Bag {cartCount > 0 && `(${cartCount})`}</h2>
           <button
             onClick={onClose}
             className="p-2 text-foreground hover:text-muted-foreground transition-colors"
@@ -148,6 +149,20 @@ const ShoppingBag = ({ isOpen, onClose, onViewFavorites }: ShoppingBagProps) => 
                   <span className="text-sm font-light text-foreground">Subtotal</span>
                   <span className="text-sm font-medium text-foreground">{formatCurrency(subtotal)}</span>
                 </div>
+
+                {subtotal < 250 ? (
+                  <div className="bg-secondary/50 p-3 rounded-lg border border-primary/20">
+                    <p className="text-[10px] text-center text-primary-foreground uppercase tracking-widest leading-loose">
+                      Add <span className="font-bold">{formatCurrency(250 - subtotal)}</span> more for <span className="font-bold underline">FREE STANDARD DELIVERY</span>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="bg-primary/10 p-3 rounded-lg border border-primary/30">
+                    <p className="text-[10px] text-center text-primary-foreground uppercase tracking-widest leading-loose font-medium">
+                      Your order qualifies for <span className="underline">FREE STANDARD DELIVERY</span>
+                    </p>
+                  </div>
+                )}
 
                 <p className="text-xs text-muted-foreground">
                   Shipping and taxes calculated at checkout

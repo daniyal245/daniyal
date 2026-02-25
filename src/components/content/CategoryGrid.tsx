@@ -12,14 +12,14 @@ const categories = [
   },
   {
     name: "Tops & Shirts",
-    slug: "tops-shirts",
+    slug: "tops",
     image: "/images/categories/tops/1.png",
     hoverImage: "/images/categories/tops/2.png",
     description: "Stylish tops and shirts"
   },
   {
-    name: "Party Collection",
-    slug: "party-collection",
+    name: "Party Dresses",
+    slug: "party-dress",
     image: "/images/categories/party-wear/1.png",
     hoverImage: "/images/categories/party-wear/2.png",
     description: "Shine at every event"
@@ -33,7 +33,7 @@ const categories = [
   },
   {
     name: "Co-ord Sets",
-    slug: "co-ord-sets",
+    slug: "co-ord-set",
     image: "/images/categories/co-ords/1.png",
     hoverImage: "/images/categories/co-ords/2.png",
     description: "Perfectly matched sets"

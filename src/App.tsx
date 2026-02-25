@@ -19,7 +19,6 @@ import Auth from "./pages/Auth";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import OurStory from "./pages/about/OurStory";
-import Sustainability from "./pages/about/Sustainability";
 import SizeGuide from "./pages/about/SizeGuide";
 import CustomerCare from "./pages/about/CustomerCare";
 import StoreLocator from "./pages/about/StoreLocator";
@@ -51,7 +50,6 @@ const App = () => (
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/payment-success" element={<PaymentSuccess />} />
                 <Route path="/about/our-story" element={<OurStory />} />
-                <Route path="/about/sustainability" element={<Sustainability />} />
                 <Route path="/about/size-guide" element={<SizeGuide />} />
                 <Route path="/about/customer-care" element={<CustomerCare />} />
                 <Route path="/about/store-locator" element={<StoreLocator />} />

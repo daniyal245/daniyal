@@ -18,11 +18,11 @@ const StoreLocator = () => {
     mapUrl?: string;
   }>>([
     {
-      name: "LavenderLily Dubai",
+      name: "Lavender Lily Dubai",
       address: "Al Nasr Square, Block B, Shop No 11, Oud Maitha, Dubai",
       phone: "+971 58 836 6059",
-      hours: "Mon-Sat: 10:00 AM - 9:00 PM",
-      services: ["Personal Shopping", "Custom Design", "Expert Services", "Returns & Exchanges"],
+      hours: "Mon-Sun: 11:00 AM - 10:00 PM",
+      services: ["Personal Shopping", "Custom Design", "Expert Services", "Exchanges"],
       mapUrl: "https://share.google/P63kc5rS6Cc7HtroZ"
     }
   ]);

@@ -35,6 +35,7 @@ interface Product {
   collection: string | null;
   stock_quantity: number;
   material: string | null;
+  sale_price: number | null;
   categories?: Category | null;
 }
 
@@ -62,6 +63,7 @@ const ProductsManager = () => {
     is_limited_edition: false,
     collection: '',
     stock_quantity: '0',
+    sale_price: '',
     material: '',
   });
 
@@ -109,6 +111,7 @@ const ProductsManager = () => {
       is_limited_edition: false,
       collection: '',
       stock_quantity: '0',
+      sale_price: '',
       material: '',
     });
     setProductImages([]);
@@ -132,6 +135,7 @@ const ProductsManager = () => {
         is_limited_edition: product.is_limited_edition || false,
         collection: product.collection || '',
         stock_quantity: product.stock_quantity.toString(),
+        sale_price: product.sale_price?.toString() || '',
         material: product.material || '',
       });
       // Set images array, fallback to image_url if images array doesn't exist
@@ -264,6 +268,7 @@ const ProductsManager = () => {
       is_limited_edition: formData.is_limited_edition,
       collection: formData.collection || null,
       stock_quantity: parseInt(formData.stock_quantity) || 0,
+      sale_price: formData.sale_price ? parseFloat(formData.sale_price) : null,
       material: formData.material || null,
     };
 
@@ -333,18 +338,19 @@ const ProductsManager = () => {
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>Name *</Label>
+                <Input
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                  className="rounded-none"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Name *</Label>
-                  <Input
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    required
-                    className="rounded-none"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Price (AED) *</Label>
+                  <Label>Original Price (AED) *</Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -352,6 +358,17 @@ const ProductsManager = () => {
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     required
                     className="rounded-none"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Offer Price (AED) - Optional</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={formData.sale_price}
+                    onChange={(e) => setFormData({ ...formData, sale_price: e.target.value })}
+                    className="rounded-none border-primary/30 focus:border-primary"
+                    placeholder="Set to show as 'On Sale'"
                   />
                 </div>
               </div>
@@ -577,7 +594,18 @@ const ProductsManager = () => {
               <TableCell className="text-muted-foreground">
                 {product.categories?.name || '-'}
               </TableCell>
-              <TableCell>AED {product.price.toFixed(2)}</TableCell>
+              <TableCell>
+                <div className="flex flex-col">
+                  {product.sale_price ? (
+                    <>
+                      <span className="text-primary font-medium">AED {product.sale_price.toFixed(2)}</span>
+                      <span className="text-[10px] text-muted-foreground line-through decoration-destructive/50">AED {product.price.toFixed(2)}</span>
+                    </>
+                  ) : (
+                    <span>AED {product.price.toFixed(2)}</span>
+                  )}
+                </div>
+              </TableCell>
               <TableCell>{product.stock_quantity}</TableCell>
               <TableCell>
                 <Badge variant={product.is_active ? 'default' : 'secondary'}>

@@ -14,6 +14,7 @@ interface CartItem {
     name: string;
     slug: string;
     price: number;
+    sale_price: number | null;
     image_url: string | null;
     images: string[];
     category_id: string | null;
@@ -63,11 +64,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             name,
             slug,
             price,
+            sale_price,
             image_url,
             images,
             category_id
           `)
-          .in('id', productIds);
+          .in('id', productIds) as any;
 
         if (error) {
           console.error('Error fetching guest products:', error);
@@ -147,6 +149,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
               name,
               slug,
               price,
+              sale_price,
               image_url,
               images,
               category_id
@@ -376,7 +379,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     return cartItems.reduce((total, item) => {
       // Ensure existing items have product details before calculating
       if (!item.product) return total;
-      return total + (item.product.price * item.quantity);
+      const price = item.product.sale_price || item.product.price;
+      return total + (price * item.quantity);
     }, 0);
   };
 

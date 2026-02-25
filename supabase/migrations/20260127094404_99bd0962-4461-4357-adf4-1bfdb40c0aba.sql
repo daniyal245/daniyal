@@ -76,7 +76,7 @@ CREATE TRIGGER update_products_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
--- Insert default categories for girls clothing
+-- Insert default categories for women's clothing
 INSERT INTO public.categories (name, slug, description) VALUES
   ('Dresses', 'dresses', 'Beautiful dresses for every occasion'),
   ('Tops', 'tops', 'Stylish tops and blouses'),

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.200.0/http/server.ts"
 import Stripe from "https://esm.sh/stripe@17.1.0?target=deno"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,21 +16,56 @@ serve(async (req) => {
     const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')
     if (!stripeKey) throw new Error('STRIPE_SECRET_KEY missing')
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error('Supabase configuration missing')
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseServiceKey)
     const stripe = new Stripe(stripeKey, { apiVersion: '2023-10-16' })
+
     const body = await req.json()
     const { cartItems, shippingCost, customerDetails } = body
 
-    const line_items = cartItems.map((item: any) => ({
-      price_data: {
-        currency: 'aed',
-        product_data: {
-          name: item.product.name,
-          images: item.product.image_url ? [item.product.image_url] : [],
+    // Check if it's the customer's first purchase
+    let discountPercent = 0
+    if (customerDetails?.email) {
+      const { data: existingOrders, error: orderError } = await supabase
+        .from('orders')
+        .select('id')
+        .eq('customer_email', customerDetails.email)
+        .eq('payment_status', 'paid')
+        .limit(1)
+
+      if (!orderError && (!existingOrders || existingOrders.length === 0)) {
+        // First purchase detected!
+        discountPercent = 10
+      }
+    }
+
+    const line_items = cartItems.map((item: any) => {
+      const basePrice = item.product.sale_price || item.product.price
+      let unit_amount = Math.round(basePrice * 100)
+
+      // If apply first purchase discount
+      if (discountPercent > 0) {
+        unit_amount = Math.round(unit_amount * (1 - discountPercent / 100))
+      }
+
+      return {
+        price_data: {
+          currency: 'aed',
+          product_data: {
+            name: `${item.product.name}${discountPercent > 0 ? ' (First Order 10% Off)' : ''}`,
+            images: item.product.image_url ? [item.product.image_url] : [],
+          },
+          unit_amount,
         },
-        unit_amount: Math.round(item.product.price * 100),
-      },
-      quantity: item.quantity,
-    }))
+        quantity: item.quantity,
+      }
+    })
 
     if (shippingCost > 0) {
       line_items.push({
@@ -48,8 +84,11 @@ serve(async (req) => {
       line_items,
       mode: 'payment',
       customer_email: customerDetails?.email,
-      automatic_payment_methods: {
-        enabled: true,
+      metadata: {
+        shipping_cost: shippingCost.toString(),
+        customer_details: JSON.stringify(customerDetails),
+        // Note: Stripe will capture the actual shipping address
+        // We can also pass any other necessary info here
       },
       shipping_address_collection: {
         allowed_countries: ['AE'],

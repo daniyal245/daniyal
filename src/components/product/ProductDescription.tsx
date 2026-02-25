@@ -223,7 +223,7 @@ const ProductDescription = ({ productId, description, material }: ProductDescrip
           <div className="pb-6 space-y-3">
             <div className="flex justify-between">
               <span className="text-sm font-light text-muted-foreground">Collection</span>
-              <span className="text-sm font-light text-foreground">LavenderLily</span>
+              <span className="text-sm font-light text-foreground">Lavender Lily</span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm font-light text-muted-foreground">Quality</span>

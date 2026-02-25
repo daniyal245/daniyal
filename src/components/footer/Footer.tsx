@@ -28,7 +28,7 @@ const Footer = () => {
               </p>
             </div>
             <p className="text-sm font-light text-foreground/70 leading-relaxed max-w-md">
-              Beautiful girls clothing for every occasion, crafted with love and elegance for your special moments.
+              Beautiful women's clothing for every occasion, crafted with love and elegance for your special moments.
             </p>
 
             {/* Contact Information */}
@@ -70,7 +70,7 @@ const Footer = () => {
               <ul className="space-y-3">
                 <li><Link to="/about/size-guide" className="text-sm font-light text-foreground/60 hover:text-nav-hover transition-colors">Size Guide</Link></li>
                 <li><Link to="/about/customer-care" className="text-sm font-light text-foreground/60 hover:text-nav-hover transition-colors">Care Instructions</Link></li>
-                <li><Link to="/about/customer-care" className="text-sm font-light text-foreground/60 hover:text-nav-hover transition-colors">Returns</Link></li>
+                <li><Link to="/about/customer-care" className="text-sm font-light text-foreground/60 hover:text-nav-hover transition-colors">Exchanges</Link></li>
                 <li><Link to="/about/customer-care" className="text-sm font-light text-foreground/60 hover:text-nav-hover transition-colors">Shipping</Link></li>
                 <li><Link to="/about/customer-care" className="text-sm font-light text-foreground/60 hover:text-nav-hover transition-colors">Contact</Link></li>
               </ul>

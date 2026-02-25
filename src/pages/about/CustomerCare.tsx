@@ -29,7 +29,7 @@ const CustomerCare = () => {
               <div className="space-y-4">
                 <h3 className="text-lg font-light text-foreground">Phone</h3>
                 <p className="text-muted-foreground">+971 58 836 6059</p>
-                <p className="text-sm text-muted-foreground">Mon-Sat: 10:00 AM - 9:00 PM<br />UAE Time</p>
+                <p className="text-sm text-muted-foreground">Mon-Sun: 11:00 AM - 10:00 PM<br />UAE Time</p>
               </div>
               <div className="space-y-4">
                 <h3 className="text-lg font-light text-foreground">Email</h3>
@@ -55,16 +55,16 @@ const CustomerCare = () => {
                   What are your shipping options and timeframes?
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground">
-                  We offer free standard shipping (3-5 business days) on orders over AED 500. Express shipping (1-2 business days) is available for AED 30. All orders are carefully tracked and signature confirmed.
+                  We offer free standard shipping (5-7 business days) on orders over AED 250. Standard shipping is AED 15, and Express shipping (2-3 business days) is available for AED 20. All orders are carefully tracked and signature confirmed.
                 </AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="returns" className="border border-border rounded-lg px-6">
-                <AccordionTrigger className="text-left hover:no-underline">
-                  What is your return and exchange policy?
+                <AccordionTrigger className="text-left hover:no-underline font-medium">
+                  What is your exchange policy?
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground">
-                  We offer a 30-day return policy for unworn items in original condition. Custom and engraved pieces are final sale. Returns are free with our prepaid return label.
+                  We offer an exchange-only policy. Items can be exchanged within 7 days of purchase if they are unworn, in their original condition, and with all tags attached. Please note that we do not offer cash refunds.
                 </AccordionContent>
               </AccordionItem>
 

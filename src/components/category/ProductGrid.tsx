@@ -10,6 +10,8 @@ interface Product {
   name: string;
   category: string;
   price: number;
+  sale_price?: number | null;
+  stock_quantity?: number;
   image_url: string | null;
   second_image_url?: string | null;
   images?: string[];
@@ -115,6 +117,8 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
             name: product.name,
             category: product.categories?.name || 'Uncategorized',
             price: product.price,
+            sale_price: product.sale_price || null,
+            stock_quantity: product.stock_quantity ?? 0,
             image_url: product.image_url,
             second_image_url: product.second_image_url || null,
             images: product.images || (product.image_url ? [product.image_url] : []),
@@ -185,6 +189,8 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
               name={product.name}
               category={product.category}
               price={product.price}
+              sale_price={product.sale_price}
+              stock_quantity={product.stock_quantity}
               image_url={product.image_url}
               second_image_url={product.second_image_url}
               images={product.images}
