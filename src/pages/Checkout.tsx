@@ -47,6 +47,7 @@ const Checkout = () => {
   const [shippingOption, setShippingOption] = useState("standard");
   const [couponLoading, setCouponLoading] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, discount: number } | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState("card");
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentComplete, setPaymentComplete] = useState(false);
 
@@ -141,52 +142,96 @@ const Checkout = () => {
       return;
     }
 
+    if (!shippingAddress.address || !shippingAddress.city || !shippingAddress.country) {
+      toast({ title: 'Missing address', description: 'Please provide a complete shipping address', variant: 'destructive' });
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
-          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({
-          cartItems: cartItems.map(item => {
-            // IMPORTANT: Use sale_price if available — this is the actual selling price
-            // (matches exactly how getCartTotal works in useCart)
-            const basePrice = item.product.sale_price || item.product.price;
+      if (paymentMethod === "card") {
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
+            'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({
+            cartItems: cartItems.map(item => {
+              const basePrice = item.product.sale_price || item.product.price;
+              const finalPrice = appliedCoupon
+                ? parseFloat((basePrice * (1 - appliedCoupon.discount / 100)).toFixed(2))
+                : basePrice;
 
-            // Then apply any coupon discount on top of the base price
-            const finalPrice = appliedCoupon
-              ? parseFloat((basePrice * (1 - appliedCoupon.discount / 100)).toFixed(2))
-              : basePrice;
-
-            return {
-              product_id: item.product_id,
-              quantity: item.quantity,
-              product: {
-                name: appliedCoupon
-                  ? `${item.product.name} (${appliedCoupon.code} – ${appliedCoupon.discount}% Off)`
-                  : item.product.name,
-                price: finalPrice,       // already accounts for sale_price + coupon
-                sale_price: finalPrice,  // belt-and-suspenders for backend
-                image_url: item.product.image_url || item.product.images?.[0] || null,
-              },
-            };
+              return {
+                product_id: item.product_id,
+                quantity: item.quantity,
+                product: {
+                  name: appliedCoupon
+                    ? `${item.product.name} (${appliedCoupon.code} – ${appliedCoupon.discount}% Off)`
+                    : item.product.name,
+                  price: finalPrice,
+                  sale_price: finalPrice,
+                  image_url: item.product.image_url || item.product.images?.[0] || null,
+                },
+              };
+            }),
+            shippingCost: shipping,
+            customerDetails,
+            couponCode: appliedCoupon?.code || discountCode,
           }),
-          shippingCost: shipping,
-          customerDetails,
-          couponCode: appliedCoupon?.code || discountCode,
-        }),
+        });
 
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to initiate checkout');
+        if (data?.url) window.location.href = data.url;
+        else throw new Error('No checkout URL received');
+      } else {
+        // Cash on Delivery
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-cod-order`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
+            'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({
+            cartItems: cartItems.map(item => {
+              const basePrice = item.product.sale_price || item.product.price;
+              const finalPrice = appliedCoupon
+                ? parseFloat((basePrice * (1 - appliedCoupon.discount / 100)).toFixed(2))
+                : basePrice;
 
-      });
+              return {
+                product_id: item.product_id,
+                quantity: item.quantity,
+                product: {
+                  name: appliedCoupon
+                    ? `${item.product.name} (${appliedCoupon.code} – ${appliedCoupon.discount}% Off)`
+                    : item.product.name,
+                  price: finalPrice,
+                }
+              };
+            }),
+            shippingCost: shipping,
+            customerDetails,
+            shippingAddress,
+            billingAddress: hasSeparateBilling ? billingDetails : shippingAddress,
+            couponCode: appliedCoupon?.code || discountCode,
+          }),
+        });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to initiate checkout');
-      if (data?.url) window.location.href = data.url;
-      else throw new Error('No checkout URL received');
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to place order');
+
+        // Success for COD
+        toast({ title: 'Order Placed!', description: 'Your order has been placed successfully.' });
+
+        // Navigate to payment-success with order info
+        navigate(`/payment-success?order_number=${data.orderNumber}&total=${data.totalAmount}&method=cod`);
+      }
     } catch (error: any) {
       console.error('Checkout Error:', error);
       toast({ title: 'Checkout Error', description: error.message || 'Failed to initiate checkout', variant: 'destructive' });
@@ -352,6 +397,35 @@ const Checkout = () => {
                 ))}
               </RadioGroup>
             </section>
+
+            {/* Payment Method */}
+            <section className="space-y-8">
+              <div className="border-b border-border pb-4">
+                <h2 className="text-2xl font-light uppercase tracking-widest text-foreground">Payment Method</h2>
+              </div>
+              <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-3">
+                <div className={`flex items-center justify-between p-5 border transition-all cursor-pointer ${paymentMethod === 'card' ? 'border-foreground bg-secondary/50' : 'border-border hover:border-muted-foreground'}`}>
+                  <div className="flex items-center gap-4">
+                    <RadioGroupItem value="card" id="card" className="border-border text-foreground" />
+                    <div>
+                      <Label htmlFor="card" className="text-sm font-medium cursor-pointer block">Credit / Debit Card</Label>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Secure payment via Stripe</span>
+                    </div>
+                  </div>
+                  <CreditCard className="w-5 h-5 text-muted-foreground" />
+                </div>
+                <div className={`flex items-center justify-between p-5 border transition-all cursor-pointer ${paymentMethod === 'cod' ? 'border-foreground bg-secondary/50' : 'border-border hover:border-muted-foreground'}`}>
+                  <div className="flex items-center gap-4">
+                    <RadioGroupItem value="cod" id="cod" className="border-border text-foreground" />
+                    <div>
+                      <Label htmlFor="cod" className="text-sm font-medium cursor-pointer block">Cash on Delivery</Label>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Pay when you receive your order</span>
+                    </div>
+                  </div>
+                  <div className="w-5 h-5 flex items-center justify-center border border-muted-foreground rounded-full text-[8px] font-bold text-muted-foreground">AED</div>
+                </div>
+              </RadioGroup>
+            </section>
           </div>
 
           {/* Right Column: Order Summary (Sticky) */}
@@ -468,10 +542,10 @@ const Checkout = () => {
                   {isProcessing ? (
                     <div className="flex items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Redirecting to secure payment...</span>
+                      <span>{paymentMethod === 'card' ? 'Redirecting to secure payment...' : 'Processing order...'}</span>
                     </div>
                   ) : (
-                    <span>Complete Purchase</span>
+                    <span>{paymentMethod === 'card' ? 'Complete Purchase' : 'Place Order'}</span>
                   )}
                 </Button>
 

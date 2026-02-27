@@ -17,8 +17,32 @@ const PaymentSuccess = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    const verifyPayment = async () => {
+    const processOrder = async () => {
       const sessionId = searchParams.get("session_id");
+      const method = searchParams.get("method");
+      const orderNum = searchParams.get("order_number");
+      const totalAmount = searchParams.get("total");
+
+      if (method === "cod" && orderNum) {
+        setOrderNumber(orderNum);
+        setStatus("success");
+
+        // Add Meta Pixel Purchase tracking for COD
+        if (typeof window !== 'undefined' && (window as any).fbq) {
+          const trackedOrders = JSON.parse(localStorage.getItem('pixel_tracked_orders') || '[]');
+          if (!trackedOrders.includes(orderNum)) {
+            (window as any).fbq('track', 'Purchase', {
+              value: parseFloat(totalAmount || "0"),
+              currency: 'AED',
+            });
+            trackedOrders.push(orderNum);
+            localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+          }
+        }
+
+        await refetch();
+        return;
+      }
 
       if (!sessionId) {
         setStatus("error");
@@ -63,7 +87,7 @@ const PaymentSuccess = () => {
       }
     };
 
-    verifyPayment();
+    processOrder();
   }, [searchParams, refetch]);
 
   if (status === "verifying") {
@@ -124,7 +148,9 @@ const PaymentSuccess = () => {
           </div>
           <h1 className="text-3xl font-light text-foreground mb-6 uppercase tracking-widest leading-loose">Order Confirmed!</h1>
           <p className="text-muted-foreground mb-4">
-            Thank you for your order. Your payment was successful.
+            {searchParams.get("method") === "cod"
+              ? "Thank you for your order. We will collect payment upon delivery."
+              : "Thank you for your order. Your payment was successful."}
           </p>
           {orderNumber && (
             <div className="bg-secondary/30 py-4 px-6 mb-8 inline-block">
