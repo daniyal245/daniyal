@@ -36,7 +36,7 @@ const ProductImageGallery = ({ images, productName }: ProductImageGalleryProps) 
 
   const handleTouchEnd = () => {
     if (!touchStartX.current || !touchEndX.current) return;
-    
+
     const difference = touchStartX.current - touchEndX.current;
     const minSwipeDistance = 50;
 
@@ -66,8 +66,8 @@ const ProductImageGallery = ({ images, productName }: ProductImageGalleryProps) 
       <div className="hidden lg:block">
         <div className="space-y-4">
           {images.map((image, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className="w-full aspect-square overflow-hidden cursor-pointer group"
               onClick={() => handleImageClick(index)}
             >
@@ -84,8 +84,8 @@ const ProductImageGallery = ({ images, productName }: ProductImageGalleryProps) 
       {/* Tablet/Mobile: Image slider (below 1024px) */}
       <div className="lg:hidden">
         <div className="relative">
-          <div 
-            className="w-full aspect-square overflow-hidden cursor-pointer group touch-pan-y"
+          <div
+            className="w-full aspect-[3/4] sm:aspect-square overflow-hidden cursor-pointer group touch-pan-y"
             onClick={() => handleImageClick(currentImageIndex)}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
@@ -94,10 +94,10 @@ const ProductImageGallery = ({ images, productName }: ProductImageGalleryProps) 
             <img
               src={images[currentImageIndex]}
               alt={`${productName} view ${currentImageIndex + 1}`}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none"
+              className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105 select-none"
             />
           </div>
-          
+
           {/* Dots indicator */}
           {images.length > 1 && (
             <div className="flex justify-center mt-4 gap-2">
@@ -105,9 +105,8 @@ const ProductImageGallery = ({ images, productName }: ProductImageGalleryProps) 
                 <button
                   key={index}
                   onClick={() => setCurrentImageIndex(index)}
-                  className={`w-2 h-2 rounded-full transition-colors ${
-                    index === currentImageIndex ? 'bg-foreground' : 'bg-muted'
-                  }`}
+                  className={`w-2 h-2 rounded-full transition-colors ${index === currentImageIndex ? 'bg-foreground' : 'bg-muted'
+                    }`}
                 />
               ))}
             </div>
