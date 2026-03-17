@@ -27,16 +27,28 @@ const PaymentSuccess = () => {
         setOrderNumber(orderNum);
         setStatus("success");
 
-        // Add Meta Pixel Purchase tracking for COD
+        // Meta Pixel Purchase tracking for COD
         if (typeof window !== 'undefined' && (window as any).fbq) {
           const trackedOrders = JSON.parse(localStorage.getItem('pixel_tracked_orders') || '[]');
           if (!trackedOrders.includes(orderNum)) {
-            (window as any).fbq('track', 'Purchase', {
-              value: parseFloat(totalAmount || "0"),
-              currency: 'AED',
-            });
-            trackedOrders.push(orderNum);
-            localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+            const rawTotal = totalAmount || "0";
+            const cleanedTotal = rawTotal.replace(/[^0-9.]/g, '');
+            const orderTotal = Number(parseFloat(cleanedTotal).toFixed(2));
+            const numItems = parseInt(searchParams.get("num_items") || "1");
+            const productIds = searchParams.get("product_ids")?.split(',').filter(id => !!id) || [];
+
+            if (!isNaN(orderTotal) && orderTotal > 0) {
+              (window as any).fbq('track', 'Purchase', {
+                value: orderTotal,
+                currency: 'AED',
+                content_type: 'product',
+                content_ids: productIds,
+                num_items: numItems
+              });
+              console.log(`[Meta Pixel] Purchase tracked (COD): ${orderTotal} AED`, { productIds, numItems });
+              trackedOrders.push(orderNum);
+              localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+            }
           }
         }
 
@@ -61,17 +73,27 @@ const PaymentSuccess = () => {
           setOrderNumber(data.orderNumber);
           setStatus("success");
 
-          // Add Meta Pixel Purchase tracking
+          // Meta Pixel Purchase tracking for Online Payment
           if (typeof window !== 'undefined' && (window as any).fbq) {
-            // Check to avoid duplicate tracking on page reloads
             const trackedOrders = JSON.parse(localStorage.getItem('pixel_tracked_orders') || '[]');
             if (!trackedOrders.includes(data.orderNumber)) {
-              (window as any).fbq('track', 'Purchase', {
-                value: data.totalAmount || 0,
-                currency: 'AED',
-              });
-              trackedOrders.push(data.orderNumber);
-              localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+              const rawTotal = data.totalAmount || 0;
+              const orderTotal = Number(parseFloat(String(rawTotal)).toFixed(2));
+              const productIds = data.productIds || [];
+              const numItems = data.numItems || 1;
+
+              if (!isNaN(orderTotal) && orderTotal > 0) {
+                (window as any).fbq('track', 'Purchase', {
+                  value: orderTotal,
+                  currency: 'AED',
+                  content_type: 'product',
+                  content_ids: productIds,
+                  num_items: numItems
+                });
+                console.log(`[Meta Pixel] Purchase tracked (Card): ${orderTotal} AED`, { productIds, numItems });
+                trackedOrders.push(data.orderNumber);
+                localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+              }
             }
           }
 

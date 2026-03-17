@@ -162,7 +162,9 @@ serve(async (req) => {
             success: true,
             orderNumber: order.order_number,
             orderId: order.id,
-            totalAmount: totalAmount
+            totalAmount: totalAmount,
+            productIds: orderItems.map(item => item.product_id).filter(id => !!id),
+            numItems: orderItems.reduce((acc, item) => acc + item.quantity, 0)
         }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
             status: 200,

@@ -230,7 +230,8 @@ const Checkout = () => {
         toast({ title: 'Order Placed!', description: 'Your order has been placed successfully.' });
 
         // Navigate to payment-success with order info
-        navigate(`/payment-success?order_number=${data.orderNumber}&total=${data.totalAmount}&method=cod`);
+        const productIdsParam = (data.productIds || []).join(',');
+        navigate(`/payment-success?order_number=${data.orderNumber}&total=${data.totalAmount}&num_items=${data.numItems || 1}&product_ids=${productIdsParam}&method=cod`);
       }
     } catch (error: any) {
       console.error('Checkout Error:', error);
