@@ -11,6 +11,26 @@ const logStep = (step: string, details?: any) => {
     console.log(`[CREATE-COD-ORDER] ${step}${detailsStr}`);
 };
 
+async function sendMetaEvent(pixelId: string, accessToken: string, eventData: any) {
+    try {
+        const response = await fetch(`https://graph.facebook.com/v19.0/${pixelId}/events`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                data: [eventData],
+                // Test event code if provided in environment
+                test_event_code: Deno.env.get("META_TEST_EVENT_CODE") || undefined,
+            }),
+        });
+        const result = await response.json();
+        console.log(`[META CAPI] Event sent:`, result);
+        return result;
+    } catch (error) {
+        console.error(`[META CAPI] Error:`, error);
+        return null;
+    }
+}
+
 serve(async (req) => {
     if (req.method === "OPTIONS") {
         return new Response(null, { headers: corsHeaders });
@@ -158,6 +178,40 @@ serve(async (req) => {
 
         logStep("COD order completed successfully");
 
+        // Send Meta Conversion API Purchase event
+        const metaPixelId = Deno.env.get("META_PIXEL_ID");
+        const metaAccessToken = Deno.env.get("META_ACCESS_TOKEN");
+
+        if (metaPixelId && metaAccessToken) {
+            const clientIp = req.headers.get("x-real-ip") || req.headers.get("cf-connecting-ip") || "";
+            const userAgent = req.headers.get("user-agent") || "";
+            const validTotal = !isNaN(totalAmount) && totalAmount > 0 ? Number(totalAmount.toFixed(2)) : 0;
+
+            if (validTotal > 0) {
+                await sendMetaEvent(metaPixelId, metaAccessToken, {
+                    event_name: 'Purchase',
+                    event_time: Math.floor(Date.now() / 1000),
+                    event_id: order.order_number,
+                    event_source_url: req.headers.get("referer") || "",
+                    action_source: 'website',
+                    user_data: {
+                        client_ip_address: clientIp,
+                        client_user_agent: userAgent,
+                        em: user.email ? [await hashData(user.email.toLowerCase().trim())] : undefined,
+                    },
+                    custom_data: {
+                        value: validTotal,
+                        currency: 'AED',
+                        content_type: 'product',
+                        content_ids: orderItems.map(item => item.product_id).filter(id => !!id),
+                        num_items: orderItems.reduce((acc, item) => acc + item.quantity, 0),
+                        order_id: order.order_number,
+                        payment_method: 'cod'
+                    }
+                });
+            }
+        }
+
         return new Response(JSON.stringify({
             success: true,
             orderNumber: order.order_number,
@@ -179,3 +233,11 @@ serve(async (req) => {
         });
     }
 });
+
+async function hashData(data: string) {
+    const encoder = new TextEncoder();
+    const dataUint8 = encoder.encode(data);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', dataUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}

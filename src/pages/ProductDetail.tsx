@@ -74,6 +74,20 @@ const ProductDetail = () => {
       };
 
       setProduct(productWithImages);
+
+      // Meta Pixel ViewContent tracking
+      if (typeof window !== 'undefined' && (window as any).fbq) {
+        const viewValue = Number((productWithImages as any).sale_price || (productWithImages as any).price || 0);
+        if (viewValue > 0) {
+          (window as any).fbq('track', 'ViewContent', {
+            content_ids: [(productWithImages as any).id],
+            content_name: (productWithImages as any).name,
+            content_category: (productWithImages as any).categories?.name || '',
+            value: Number(viewValue.toFixed(2)),
+            currency: 'AED',
+          });
+        }
+      }
     } catch (error) {
       console.error('Error fetching product:', error);
     } finally {

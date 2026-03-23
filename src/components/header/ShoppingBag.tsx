@@ -173,7 +173,22 @@ const ShoppingBag = ({ isOpen, onClose, onViewFavorites }: ShoppingBagProps) => 
                   className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary-hover transition-all shadow-sm"
                   size="lg"
                 >
-                  <Link to="/checkout" onClick={onClose}>
+                  <Link
+                    to="/checkout"
+                    onClick={() => {
+                      onClose();
+                      // Meta Pixel InitiateCheckout tracking
+                      if (typeof window !== 'undefined' && (window as any).fbq) {
+                        (window as any).fbq('track', 'InitiateCheckout', {
+                          content_ids: cartItems.map(item => item.product_id),
+                          content_type: 'product',
+                          value: subtotal,
+                          currency: 'AED',
+                          num_items: cartCount
+                        });
+                      }
+                    }}
+                  >
                     Proceed to Checkout
                   </Link>
                 </Button>

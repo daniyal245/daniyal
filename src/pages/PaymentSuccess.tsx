@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Loader2, XCircle } from "lucide-react";
 import Header from "../components/header/Header";
@@ -15,45 +15,73 @@ const PaymentSuccess = () => {
   const [status, setStatus] = useState<"verifying" | "success" | "error">("verifying");
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const processingRef = useRef(false);
 
   useEffect(() => {
     const processOrder = async () => {
+      // Guard to prevent multiple processing in strict mode or due to re-renders
+      if (processingRef.current) return;
+      processingRef.current = true;
+
       const sessionId = searchParams.get("session_id");
       const method = searchParams.get("method");
       const orderNum = searchParams.get("order_number");
       const totalAmount = searchParams.get("total");
 
+      // Verify we are on the correct path
+      if (!window.location.pathname.includes('/payment-success')) return;
+
       if (method === "cod" && orderNum) {
-        setOrderNumber(orderNum);
-        setStatus("success");
+        try {
+          // Verify the order exists and belongs to the user
+          const { data: orderData, error: orderError } = await supabase
+            .from('orders')
+            .select('id, order_number, total_amount, status')
+            .eq('order_number', orderNum)
+            .single();
 
-        // Meta Pixel Purchase tracking for COD
-        if (typeof window !== 'undefined' && (window as any).fbq) {
-          const trackedOrders = JSON.parse(localStorage.getItem('pixel_tracked_orders') || '[]');
-          if (!trackedOrders.includes(orderNum)) {
-            const rawTotal = totalAmount || "0";
-            const cleanedTotal = rawTotal.replace(/[^0-9.]/g, '');
-            const orderTotal = Number(parseFloat(cleanedTotal).toFixed(2));
-            const numItems = parseInt(searchParams.get("num_items") || "1");
-            const productIds = searchParams.get("product_ids")?.split(',').filter(id => !!id) || [];
+          if (orderError || !orderData) {
+            console.error("COD order verification failed:", orderError);
+            setStatus("error");
+            setErrorMessage("Order not found or invalid.");
+            return;
+          }
 
-            if (!isNaN(orderTotal) && orderTotal > 0) {
-              (window as any).fbq('track', 'Purchase', {
-                value: orderTotal,
-                currency: 'AED',
-                content_type: 'product',
-                content_ids: productIds,
-                num_items: numItems
-              });
-              console.log(`[Meta Pixel] Purchase tracked (COD): ${orderTotal} AED`, { productIds, numItems });
-              trackedOrders.push(orderNum);
-              localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+          setOrderNumber(orderNum);
+          setStatus("success");
+
+          // Meta Pixel Purchase tracking for COD
+          if (typeof window !== 'undefined' && (window as any).fbq) {
+            const trackedOrders = JSON.parse(localStorage.getItem('pixel_tracked_orders') || '[]');
+            if (!trackedOrders.includes(orderNum)) {
+              const rawTotal = totalAmount || String(orderData.total_amount) || "0";
+              const cleanedTotal = rawTotal.replace(/[^0-9.]/g, '');
+              const orderTotal = Number(parseFloat(cleanedTotal).toFixed(2));
+              const numItems = parseInt(searchParams.get("num_items") || "1");
+              const productIds = searchParams.get("product_ids")?.split(',').filter(id => !!id) || [];
+
+              if (!isNaN(orderTotal) && orderTotal > 0) {
+                (window as any).fbq('track', 'Purchase', {
+                  value: orderTotal,
+                  currency: 'AED',
+                  content_type: 'product',
+                  content_ids: productIds
+                }, { eventID: orderNum });
+                console.log(`[Meta Pixel] Purchase tracked (COD): ${orderTotal} AED`, { productIds, eventID: orderNum });
+                trackedOrders.push(orderNum);
+                localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
+              }
             }
           }
-        }
 
-        await refetch();
-        return;
+          await refetch();
+          return;
+        } catch (err) {
+          console.error("Error processing COD order:", err);
+          setStatus("error");
+          setErrorMessage("Failed to verify order.");
+          return;
+        }
       }
 
       if (!sessionId) {
@@ -87,10 +115,9 @@ const PaymentSuccess = () => {
                   value: orderTotal,
                   currency: 'AED',
                   content_type: 'product',
-                  content_ids: productIds,
-                  num_items: numItems
-                });
-                console.log(`[Meta Pixel] Purchase tracked (Card): ${orderTotal} AED`, { productIds, numItems });
+                  content_ids: productIds
+                }, { eventID: data.orderNumber });
+                console.log(`[Meta Pixel] Purchase tracked (Card): ${orderTotal} AED`, { productIds, eventID: data.orderNumber });
                 trackedOrders.push(data.orderNumber);
                 localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
               }
@@ -110,7 +137,7 @@ const PaymentSuccess = () => {
     };
 
     processOrder();
-  }, [searchParams, refetch]);
+  }, [searchParams]);
 
   if (status === "verifying") {
     return (

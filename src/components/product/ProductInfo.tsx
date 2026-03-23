@@ -60,13 +60,16 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
 
     // Add Meta Pixel AddToCart tracking
     if (typeof window !== 'undefined' && (window as any).fbq) {
-      (window as any).fbq('track', 'AddToCart', {
-        content_ids: [product.id],
-        content_name: product.name,
-        content_category: product.categories?.name || '',
-        value: product.sale_price || product.price,
-        currency: 'AED',
-      });
+      const cartValue = Number(product.sale_price || product.price || 0);
+      if (cartValue > 0) {
+        (window as any).fbq('track', 'AddToCart', {
+          content_ids: [product.id],
+          content_name: product.name,
+          content_category: product.categories?.name || '',
+          value: Number(cartValue.toFixed(2)),
+          currency: 'AED',
+        });
+      }
     }
 
     // Reset quantity after adding
