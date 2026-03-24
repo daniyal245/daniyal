@@ -208,6 +208,19 @@ const OrdersManager = () => {
     });
   };
 
+  const getPaymentMethodLabel = (method: string | null) => {
+    if (!method) return 'N/A';
+    switch (method.toLowerCase()) {
+      case 'cod':
+        return 'Cash on Delivery';
+      case 'card':
+      case 'stripe':
+        return 'Online Payment';
+      default:
+        return method.toUpperCase();
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -271,6 +284,11 @@ const OrdersManager = () => {
                       {order.payment_status && (
                         <Badge variant="outline" className="rounded-none">
                           Payment: {order.payment_status}
+                        </Badge>
+                      )}
+                      {order.payment_method && (
+                        <Badge variant="outline" className="rounded-none bg-primary/5 border-primary/20 text-primary">
+                          Method: {getPaymentMethodLabel(order.payment_method)}
                         </Badge>
                       )}
                     </div>
@@ -341,6 +359,12 @@ const OrdersManager = () => {
                                     <p className="font-medium">{selectedOrder.user_profile?.full_name || 'N/A'}</p>
                                     <p className="text-xs text-muted-foreground">{selectedOrder.user_profile?.email}</p>
                                   </div>
+                                  <div>
+                                    <p className="text-muted-foreground">Payment Method</p>
+                                    <Badge variant="outline" className="rounded-none bg-primary/5 border-primary/20 text-primary mt-1">
+                                      {getPaymentMethodLabel(selectedOrder.payment_method)}
+                                    </Badge>
+                                  </div>
                                 </div>
                               </div>
 
@@ -385,8 +409,18 @@ const OrdersManager = () => {
                                   </div>
                                 </div>
                               )}
+ 
+                               {/* Order Notes */}
+                              {selectedOrder.notes && (
+                                <div className="space-y-4 border-t border-border pt-4">
+                                  <h3 className="text-sm font-medium text-foreground">Customer Contact & Notes</h3>
+                                  <div className="text-sm bg-muted/50 p-3 border border-border">
+                                    <p className="whitespace-pre-wrap">{selectedOrder.notes}</p>
+                                  </div>
+                                </div>
+                              )}
 
-                              {/* Tracking Info */}
+                               {/* Tracking Info */}
                               <div className="space-y-4 border-t border-border pt-4">
                                 <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
                                   <Truck className="h-4 w-4" />

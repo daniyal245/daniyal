@@ -25,6 +25,12 @@ html.lenis body {
   overflow: hidden;
 }
 
+/* Fix for background scrolling when Radix modals are open */
+body[data-radix-scroll-lock] {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+
 .lenis.lenis-scrolling iframe {
   pointer-events: none;
 }

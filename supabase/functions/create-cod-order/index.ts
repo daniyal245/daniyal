@@ -122,6 +122,7 @@ serve(async (req) => {
         logStep("Order calculated", { subtotal, shippingCost, totalAmount });
 
         // 2. Create Order
+        const customerInfo = `Customer: ${customerDetails.firstName} ${customerDetails.lastName}, Phone: ${customerDetails.phone}`;
         const { data: order, error: orderError } = await supabaseAdmin
             .from('orders')
             .insert({
@@ -135,7 +136,7 @@ serve(async (req) => {
                 billing_address: billingAddress || shippingAddress,
                 payment_method: 'cod',
                 payment_status: 'unpaid',
-                notes: couponCode ? `Coupon used: ${couponCode}` : null,
+                notes: couponCode ? `Coupon: ${couponCode} | ${customerInfo}` : customerInfo,
             })
             .select()
             .single();
