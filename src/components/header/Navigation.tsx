@@ -1,6 +1,6 @@
 import { ArrowRight, X, Minus, Plus } from "lucide-react";
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,8 @@ const Navigation = () => {
   const [offCanvasType, setOffCanvasType] = useState<'favorites' | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isShoppingBagOpen, setIsShoppingBagOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
 
   const handleMouseEnter = (name: string) => {
     if (hoverTimeout) clearTimeout(hoverTimeout);
@@ -128,6 +130,14 @@ const Navigation = () => {
 
   const getSubmenuItemName = (subItem: string | { name: string; slug: string; filter?: string }) => {
     return typeof subItem === 'object' ? subItem.name : subItem;
+  };
+
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      setIsSearchOpen(false);
+      navigate(`/category/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
+    }
   };
 
   return (
@@ -243,7 +253,7 @@ const Navigation = () => {
       {
         activeDropdown && (
           <div
-            className="absolute top-full left-0 right-0 bg-nav border-b border-border z-50 shadow-lg"
+            className="absolute top-[98%] left-0 right-0 bg-nav border-b border-border z-[100] shadow-xl backdrop-blur-md"
             onMouseEnter={() => handleMouseEnter(activeDropdown)}
             onMouseLeave={handleMouseLeave}
           >
@@ -296,7 +306,7 @@ const Navigation = () => {
       {
         isSearchOpen && (
           <div
-            className="absolute top-full left-0 right-0 bg-nav border-b border-border z-50"
+            className="absolute top-[98%] left-0 right-0 bg-nav border-b border-border z-[100] shadow-xl backdrop-blur-md"
           >
             <div className="px-6 py-8">
               <div className="max-w-2xl mx-auto">
@@ -311,6 +321,9 @@ const Navigation = () => {
                       placeholder="Search for clothing..."
                       className="flex-1 bg-transparent text-nav-foreground placeholder:text-nav-foreground/60 outline-none text-lg"
                       autoFocus
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={handleSearch}
                     />
                   </div>
                 </div>

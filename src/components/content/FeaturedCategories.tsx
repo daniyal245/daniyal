@@ -18,7 +18,7 @@ const featuredCategories = [
     description: "Shop our most loved pieces"
   },
   {
-    name: "Ethnic Collection",
+    name: "Ethnic Wear",
     slug: "ethnic-wear",
     image: "/images/categories/ethnic-wear/1.png",
     hoverImage: "/images/categories/ethnic-wear/2.png",

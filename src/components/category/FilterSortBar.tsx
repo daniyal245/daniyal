@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,16 +57,30 @@ const FilterSortBar = ({
   // Actually, standard pattern is initializing state, and then maybe re-initializing if props forcing change.
   // For now, let's just initialize.
 
-  // Filter options populated with static data for now
-  const [categories] = useState<string[]>([
-    "Dresses", "Tops / Shirts", "Pants", "Skirts", "Co-ord set", "Ethnic"
-  ]);
+  // Filter options populated from database
+  const [categories, setCategories] = useState<string[]>([]);
   const [priceRanges] = useState<string[]>([
     "Under AED 100", "AED 100 - AED 200", "AED 200 - AED 500", "AED 500+"
   ]);
   const [materials] = useState<string[]>([
     "Cotton", "Silk", "Linen", "Polyester", "Wool"
   ]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('name')
+        .order('name');
+      
+      if (!error && data) {
+        // Trim names to handle extra spaces in DB
+        const uniqueNames = Array.from(new Set(data.map(c => c.name.trim())));
+        setCategories(uniqueNames);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   const toggleCategory = (category: string) => {
     setSelectedCategories(prev =>

@@ -68,18 +68,20 @@ const CategoriesManager = () => {
   };
 
   const generateSlug = (name: string) => {
-    return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    return name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const slug = formData.slug || generateSlug(formData.name);
+    const name = formData.name.trim();
+    const slug = (formData.slug || generateSlug(name)).trim().toLowerCase().replace(/\s+/g, '-');
+    const sanitizedData = { ...formData, name, slug };
 
     if (editingCategory) {
       const { error } = await supabase
         .from('categories')
-        .update({ ...formData, slug })
+        .update(sanitizedData)
         .eq('id', editingCategory.id);
 
       if (error) {
@@ -93,7 +95,7 @@ const CategoriesManager = () => {
     } else {
       const { error } = await supabase
         .from('categories')
-        .insert([{ ...formData, slug }]);
+        .insert([sanitizedData]);
 
       if (error) {
         toast({ title: 'Error', description: 'Failed to create category', variant: 'destructive' });

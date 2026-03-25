@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Pagination from "./Pagination";
 import ProductCard from "./ProductCard";
 import AnimatedSection from "../animations/AnimatedSection";
@@ -36,20 +36,54 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchParams] = useSearchParams();
+  const searchTerm = searchParams.get("search");
   const itemsPerPage = 12;
 
   useEffect(() => {
-    // Reset to first page when category, sort or filters change
+    // Reset to first page when category, sort, search or filters change
     setCurrentPage(1);
-  }, [category, sortBy, filters]);
+  }, [category, sortBy, filters, searchTerm]);
 
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
       try {
+        // Determine if we are filtering by a specific category that needs an inner join
+        const hasActiveCategoryFilter = filters && filters.categories.length > 0;
+        const isSpecialCategory = category === 'new-arrivals' || category === 'new-in' || category === 'pre-orders' || category === 'limited-edition';
+        const isGeneralShop = category === 'shop' || !category;
+        const isFilteringByCategorySlug = !isGeneralShop && !isSpecialCategory;
+        const needsInnerJoin = isFilteringByCategorySlug || hasActiveCategoryFilter;
+
+        let categoryId = null;
+        if (isFilteringByCategorySlug) {
+          // Normalize the slug from URL: "ethnic-wear" -> "ethnic wear"
+          const urlSlug = category!.toLowerCase();
+          const normalizedUrlName = urlSlug.replace(/-/g, ' ');
+
+          // Fetch categories to find the matching one
+          const { data: categoriesData } = await supabase
+            .from('categories')
+            .select('id, slug, name');
+
+          const matchingCategory = categoriesData?.find(cat => {
+            const dbSlug = cat.slug.trim().toLowerCase();
+            const dbName = cat.name.trim().toLowerCase();
+            return dbSlug === urlSlug || 
+                   dbName === urlSlug || 
+                   dbName === normalizedUrlName ||
+                   (urlSlug.includes('ethnic') && dbName.includes('ethnic'));
+          });
+
+          if (matchingCategory) {
+            categoryId = matchingCategory.id;
+          }
+        }
+
         let query = supabase
           .from('products')
-          .select('*, categories!inner(name, slug)');
+          .select(needsInnerJoin ? '*, categories!inner(name, slug)' : '*, categories(name, slug)');
 
         // Handle special "New In" filters
         if (category === 'new-arrivals' || category === 'new-in') {
@@ -58,9 +92,14 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
           query = query.eq('is_pre_order', true);
         } else if (category === 'limited-edition') {
           query = query.eq('is_limited_edition', true);
-        } else if (category && category !== 'shop') {
-          const categorySlug = category.toLowerCase().replace(/\s*\/\s*/g, '-').replace(/\s+/g, '-');
-          query = query.eq('categories.slug', categorySlug);
+        } else if (isFilteringByCategorySlug) {
+          if (categoryId) {
+            query = query.eq('category_id', categoryId);
+          } else {
+            // Fallback for cases where category metadata fetch failed or no exact match
+            const originalSlug = decodeURIComponent(category!).trim();
+            query = query.or(`slug.ilike.%${originalSlug}%,name.ilike.%${originalSlug}%`, { foreignTable: 'categories' });
+          }
         }
 
         // Apply filters from FilterSortBar at DB level
@@ -85,6 +124,11 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
               query = query.gte('price', minPrice).lte('price', maxPrice);
             }
           }
+        }
+
+        // Apply search filter if present
+        if (searchTerm) {
+          query = query.ilike('name', `%${searchTerm}%`);
         }
 
         // Apply sorting
@@ -142,12 +186,17 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
     };
 
     fetchProducts();
-  }, [category, sortBy, filters]);
+  }, [category, sortBy, filters, searchTerm]);
 
   // Scroll to top when page changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
+
+  // Recalculate these for the render section
+  const hasActiveCategoryFilter = filters && filters.categories.length > 0;
+  const isSpecialCategory = category === 'new-arrivals' || category === 'new-in' || category === 'pre-orders' || category === 'limited-edition';
+  const isGeneralShop = category === 'shop' || !category;
 
   // Calculate paginated products
   const indexOfLastItem = currentPage * itemsPerPage;
@@ -176,32 +225,77 @@ const ProductGrid = ({ category, sortBy = "featured", onCountChange, filters }: 
 
   return (
     <section className="w-full px-6 md:px-10 mb-16">
-      <AnimatedSection animation="fadeUp" stagger={0.04} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10 md:gap-x-7 md:gap-y-12">
-        {currentProducts.length === 0 ? (
-          <div className="col-span-full text-center py-20">
-            <p className="text-muted-foreground text-sm tracking-wider">No products found.</p>
-          </div>
-        ) : (
-          currentProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              id={product.id}
-              name={product.name}
-              category={product.category}
-              price={product.price}
-              sale_price={product.sale_price}
-              stock_quantity={product.stock_quantity}
-              image_url={product.image_url}
-              second_image_url={product.second_image_url}
-              images={product.images}
-              is_new={product.is_new}
-              is_pre_order={product.is_pre_order}
-              is_limited_edition={product.is_limited_edition}
-              slug={product.slug}
-            />
-          ))
-        )}
-      </AnimatedSection>
+      {isGeneralShop && !hasActiveCategoryFilter ? (
+        <div className="space-y-16">
+          {Object.entries(
+            products.reduce((acc, product) => {
+              const catName = product.category.trim();
+              if (!acc[catName]) acc[catName] = [];
+              acc[catName].push(product);
+              return acc;
+            }, {} as Record<string, Product[]>)
+          ).map(([catName, catProducts]) => (
+            <div key={catName} className="space-y-8">
+              <div className="flex items-center justify-between border-b border-border/40 pb-4">
+                <h2 className="text-xl font-light tracking-widest uppercase">{catName}</h2>
+                <span className="text-xs text-muted-foreground uppercase tracking-widest">{catProducts.length} items</span>
+              </div>
+              <AnimatedSection animation="fadeUp" stagger={0.04} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10 md:gap-x-7 md:gap-y-12">
+                {catProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    id={product.id}
+                    name={product.name}
+                    category={product.category}
+                    price={product.price}
+                    sale_price={product.sale_price}
+                    stock_quantity={product.stock_quantity}
+                    image_url={product.image_url}
+                    second_image_url={product.second_image_url}
+                    images={product.images}
+                    is_new={product.is_new}
+                    is_pre_order={product.is_pre_order}
+                    is_limited_edition={product.is_limited_edition}
+                    slug={product.slug}
+                  />
+                ))}
+              </AnimatedSection>
+            </div>
+          ))}
+          {products.length === 0 && (
+            <div className="col-span-full text-center py-20">
+              <p className="text-muted-foreground text-sm tracking-wider">No products found.</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <AnimatedSection animation="fadeUp" stagger={0.04} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-10 md:gap-x-7 md:gap-y-12">
+          {currentProducts.length === 0 ? (
+            <div className="col-span-full text-center py-20">
+              <p className="text-muted-foreground text-sm tracking-wider">No products found.</p>
+            </div>
+          ) : (
+            currentProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                id={product.id}
+                name={product.name}
+                category={product.category}
+                price={product.price}
+                sale_price={product.sale_price}
+                stock_quantity={product.stock_quantity}
+                image_url={product.image_url}
+                second_image_url={product.second_image_url}
+                images={product.images}
+                is_new={product.is_new}
+                is_pre_order={product.is_pre_order}
+                is_limited_edition={product.is_limited_edition}
+                slug={product.slug}
+              />
+            ))
+          )}
+        </AnimatedSection>
+      )}
 
       {totalPages > 1 && (
         <Pagination
