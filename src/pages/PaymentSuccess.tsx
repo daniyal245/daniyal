@@ -59,15 +59,23 @@ const PaymentSuccess = () => {
               const orderTotal = Number(parseFloat(cleanedTotal).toFixed(2));
               const numItems = parseInt(searchParams.get("num_items") || "1");
               const productIds = searchParams.get("product_ids")?.split(',').filter(id => !!id) || [];
+              const testEventCode = searchParams.get("test_event_code");
 
               if (!isNaN(orderTotal) && orderTotal > 0) {
-                (window as any).fbq('track', 'Purchase', {
+                const pixelData = {
                   value: orderTotal,
                   currency: 'AED',
                   content_type: 'product',
                   content_ids: productIds
-                }, { eventID: orderNum });
-                console.log(`[Meta Pixel] Purchase tracked (COD): ${orderTotal} AED`, { productIds, eventID: orderNum });
+                };
+                
+                const pixelOptions: any = { eventID: orderNum };
+                if (testEventCode) {
+                  pixelOptions.test_event_code = testEventCode;
+                }
+
+                (window as any).fbq('track', 'Purchase', pixelData, pixelOptions);
+                console.log(`[Meta Pixel] Purchase tracked (COD): ${orderTotal} AED`, { productIds, eventID: orderNum, testEventCode });
                 trackedOrders.push(orderNum);
                 localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
               }
@@ -92,7 +100,10 @@ const PaymentSuccess = () => {
 
       try {
         const { data, error } = await supabase.functions.invoke("verify-payment", {
-          body: { sessionId },
+          body: { 
+            sessionId,
+            testEventCode: searchParams.get("test_event_code") 
+          },
         });
 
         if (error) throw error;
@@ -109,15 +120,23 @@ const PaymentSuccess = () => {
               const orderTotal = Number(parseFloat(String(rawTotal)).toFixed(2));
               const productIds = data.productIds || [];
               const numItems = data.numItems || 1;
+              const testEventCode = searchParams.get("test_event_code");
 
               if (!isNaN(orderTotal) && orderTotal > 0) {
-                (window as any).fbq('track', 'Purchase', {
+                const pixelData = {
                   value: orderTotal,
                   currency: 'AED',
                   content_type: 'product',
                   content_ids: productIds
-                }, { eventID: data.orderNumber });
-                console.log(`[Meta Pixel] Purchase tracked (Card): ${orderTotal} AED`, { productIds, eventID: data.orderNumber });
+                };
+
+                const pixelOptions: any = { eventID: data.orderNumber };
+                if (testEventCode) {
+                  pixelOptions.test_event_code = testEventCode;
+                }
+
+                (window as any).fbq('track', 'Purchase', pixelData, pixelOptions);
+                console.log(`[Meta Pixel] Purchase tracked (Card): ${orderTotal} AED`, { productIds, eventID: data.orderNumber, testEventCode });
                 trackedOrders.push(data.orderNumber);
                 localStorage.setItem('pixel_tracked_orders', JSON.stringify(trackedOrders));
               }

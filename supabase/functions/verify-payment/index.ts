@@ -14,17 +14,22 @@ const logStep = (step: string, details?: any) => {
 
 async function sendMetaEvent(pixelId: string, accessToken: string, eventData: any) {
   try {
-    const response = await fetch(`https://graph.facebook.com/v19.0/${pixelId}/events`, {
+    // Extract test_event_code from eventData - it must be at TOP LEVEL of request, NOT inside data[]
+    const { test_event_code, ...cleanEventData } = eventData;
+    const body: any = {
+      data: [cleanEventData],
+    };
+    // Only include test_event_code if it has a value (top-level, not in data)
+    const testCode = test_event_code || Deno.env.get("META_TEST_EVENT_CODE");
+    if (testCode) body.test_event_code = testCode;
+
+    const response = await fetch(`https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${accessToken}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        data: [eventData],
-        // Test event code if provided in environment
-        test_event_code: Deno.env.get("META_TEST_EVENT_CODE") || undefined,
-      }),
+      body: JSON.stringify(body),
     });
     const result = await response.json();
-    console.log(`[META CAPI] Event sent:`, result);
+    console.log(`[META CAPI] Response:`, JSON.stringify(result));
     return result;
   } catch (error) {
     console.error(`[META CAPI] Error:`, error);
@@ -61,7 +66,7 @@ serve(async (req) => {
     if (!authHeader) throw new Error("No authorization header provided");
 
     const token = authHeader.replace("Bearer ", "");
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
+    const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
     if (userError) throw new Error(`Authentication error: ${userError.message}`);
 
     const user = userData.user;
@@ -69,9 +74,9 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id });
 
     // Parse request body
-    const { sessionId } = await req.json();
+    const { sessionId, testEventCode } = await req.json();
     if (!sessionId) throw new Error("Session ID is required");
-    logStep("Verifying session", { sessionId });
+    logStep("Verifying session", { sessionId, testEventCode });
 
     // Initialize Stripe and retrieve session
     const stripe = new Stripe(stripeKey, { apiVersion: "2024-11-20.acacia" });
@@ -219,6 +224,7 @@ serve(async (req) => {
           event_id: order.order_number,
           event_source_url: req.headers.get("referer") || "",
           action_source: 'website',
+          test_event_code: testEventCode,
           user_data: {
             client_ip_address: clientIp,
             client_user_agent: userAgent,

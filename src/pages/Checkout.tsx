@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Minus, Plus, CreditCard, Check, Loader2, ArrowLeft } from "lucide-react";
 import Header from "../components/header/Header";
 import Footer from "../components/footer/Footer";
@@ -16,6 +16,8 @@ import { Separator } from "@/components/ui/separator";
 
 const Checkout = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const testEventCode = searchParams.get("test_event_code");
   const { user } = useAuth();
   const { cartItems, getCartTotal, updateQuantity } = useCart();
 
@@ -148,6 +150,12 @@ const Checkout = () => {
     }
 
     setIsProcessing(true);
+    console.log("[Checkout] Starting order process...", { 
+      paymentMethod, 
+      testEventCode, 
+      itemsCount: cartItems.length,
+      user: user?.id 
+    });
 
     try {
       if (paymentMethod === "card") {
@@ -181,6 +189,7 @@ const Checkout = () => {
             shippingCost: shipping,
             customerDetails,
             couponCode: appliedCoupon?.code || discountCode,
+            testEventCode,
           }),
         });
 
@@ -220,10 +229,12 @@ const Checkout = () => {
             shippingAddress,
             billingAddress: hasSeparateBilling ? billingDetails : shippingAddress,
             couponCode: appliedCoupon?.code || discountCode,
+            testEventCode,
           }),
         });
 
         const data = await response.json();
+        console.log("[Checkout] Server Response (including Meta Debug):", data);
         if (!response.ok) throw new Error(data.error || 'Failed to place order');
 
         // Success for COD
@@ -231,10 +242,11 @@ const Checkout = () => {
 
         // Navigate to payment-success with order info
         const productIdsParam = (data.productIds || []).join(',');
-        navigate(`/payment-success?order_number=${data.orderNumber}&total=${data.totalAmount}&num_items=${data.numItems || 1}&product_ids=${productIdsParam}&method=cod`);
+        const successUrl = `/payment-success?order_number=${data.orderNumber}&total=${data.totalAmount}&num_items=${data.numItems || 1}&product_ids=${productIdsParam}&method=cod${testEventCode ? `&test_event_code=${testEventCode}` : ''}`;
+        navigate(successUrl);
       }
     } catch (error: any) {
-      console.error('Checkout Error:', error);
+      console.error('Checkout Error (Full):', error);
       toast({ title: 'Checkout Error', description: error.message || 'Failed to initiate checkout', variant: 'destructive' });
       setIsProcessing(false);
     }

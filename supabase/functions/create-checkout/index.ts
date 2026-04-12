@@ -29,14 +29,24 @@ serve(async (req) => {
     const body = await req.json()
     const { cartItems, shippingCost, customerDetails, couponCode } = body
 
+    // Authenticate user
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) throw new Error("No authorization header provided");
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: userData, error: userError } = await (createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") ?? "")).auth.getUser(token);
+    if (userError || !userData.user) throw new Error("User not authenticated");
+
+    const user = userData.user;
+
     // Only apply backend first-order discount if NO coupon was already applied on the frontend.
     // If frontend already discounted the price (couponCode present), trust those prices as-is.
     let discountPercent = 0
-    if (!couponCode && customerDetails?.email) {
+    if (!couponCode) {
       const { data: existingOrders, error: orderError } = await supabase
         .from('orders')
         .select('id')
-        .eq('customer_email', customerDetails.email)
+        .eq('user_id', user.id)
         .eq('payment_status', 'paid')
         .limit(1)
 
